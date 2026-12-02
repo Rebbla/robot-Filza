@@ -4,7 +4,7 @@
 class PIDController:
     """Kontroler PID diskret: u = Kp*e + Ki*integral(e) + Kd*de/dt."""
 
-    def __init__(self, kp=1.0, ki=0.0, kd=0.0):
+    def __init__(self, kp=1.2, ki=0.4, kd=0.05):
         self.kp = kp
         self.ki = ki
         self.kd = kd
