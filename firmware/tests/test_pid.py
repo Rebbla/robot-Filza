@@ -32,3 +32,23 @@ def test_step_response_converges():
 def test_invalid_dt_raises():
     with pytest.raises(ValueError):
         PIDController().compute(1.0, 0.0, 0.0)
+
+
+def test_output_is_saturated():
+    pid = PIDController(kp=10.0, ki=0.0, kd=0.0, output_limits=(-1.0, 1.0))
+    assert pid.compute(10.0, 0.0, 0.1) == pytest.approx(1.0)
+    assert pid.compute(-10.0, 0.0, 0.1) == pytest.approx(-1.0)
+
+
+def test_anti_windup_stops_integral_growth():
+    pid = PIDController(kp=1.0, ki=1.0, kd=0.0, output_limits=(-1.0, 1.0))
+    for _ in range(1000):
+        pid.compute(100.0, 0.0, 0.1)
+    assert pid.integral == pytest.approx(0.0)
+
+
+def test_integral_recovers_after_saturation():
+    pid = PIDController(kp=1.0, ki=1.0, kd=0.0, output_limits=(-1.0, 1.0))
+    for _ in range(1000):
+        pid.compute(100.0, 0.0, 0.1)
+    assert pid.compute(-100.0, 0.0, 0.1) == pytest.approx(-1.0)
